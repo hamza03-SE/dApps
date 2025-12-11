@@ -1,0 +1,32 @@
+name: hello_world_dapp
+description: "A new Flutter project."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # Packages nécessaires pour communiquer avec Ethereum
+  web3dart: ^2.6.1
+  http: ^1.2.1
+  provider: ^6.0.5
+  web_socket_channel: ^2.4.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  # 🔥 IMPORTANT : ici tu déclares ton fichier ABI pour Flutter
+  assets:
+    - ../Ganache/src/artifacts/HelloWorld.json
