@@ -1,23 +1,22 @@
 module.exports = {
   networks: {
-    // Configuration pour Ganache
     development: {
-      host: "127.0.0.1",   // Adresse locale de Ganache
-      port: 7545,          // Port par défaut de Ganache GUI (si tu utilises npx ganache → remplacer par 8545)
-      network_id: "*",     // Permet d'accepter n'importe quel network id
+      host: "127.0.0.1",
+      port: 7545,        // correspond au port Ganache GUI par défaut
+      network_id: "*",
     },
   },
-
-  mocha: {
-    // timeout: 100000
-  },
-
+  contracts_build_directory: "./src/artifacts/",
   compilers: {
     solc: {
-      version: "0.8.21", // Correspond à la version du TP et de ton contrat
-    },
-  },
-
-  // Emplacement où Truffle va mettre les fichiers JSON (ABI + adresse)
-  contracts_build_directory: "./src/artifacts/",
+      version: "0.8.21",
+      settings: {
+        optimizer: {
+          enabled: false,
+          runs: 200
+        },
+        evmVersion: "byzantium"
+      }
+    }
+  }
 };
