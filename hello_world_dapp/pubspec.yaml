@@ -27,6 +27,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-  # 🔥 IMPORTANT : ici tu déclares ton fichier ABI pour Flutter
   assets:
-    - ../Ganache/src/artifacts/HelloWorld.json
+    - assets/abi/HelloWorld.json
+

@@ -1,17 +1,18 @@
 import 'dart:convert';
-import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart';
 import 'package:web3dart/web3dart.dart';
-import 'package:web_socket_channel/io.dart';
 
 class ContractLinking extends ChangeNotifier {
-  final String _rpcUrl = "http://10.0.2.2:7545";   // pour Android emulator
-  final String _wsUrl = "ws://10.0.2.2:7545/";
-  final String _privateKey = "0x7c87fb95ec67556d808586dd5e4ea33d779ed69caf58646068d2b029bfa4f8ae";
+  final String _rpcUrl = "http://127.0.0.1:7545"; // RPC Ganache
+  final String _privateKey =
+      "0xc2e06867c0e5a7d2bc13dd3920d7055d4e8a6c1b581b51b1157e4fa7197365b8";
 
   late Web3Client _client;
+
   bool isLoading = true;
+
   late String _abiCode;
   late EthereumAddress _contractAddress;
   late Credentials _credentials;
@@ -25,39 +26,39 @@ class ContractLinking extends ChangeNotifier {
     initialSetup();
   }
 
+  /// INITIALISATION
   Future<void> initialSetup() async {
-    _client = Web3Client(
-      _rpcUrl,
-      Client(),
-      socketConnector: () => IOWebSocketChannel.connect(_wsUrl).cast<String>(),
-    );
+    _client = Web3Client(_rpcUrl, Client());
 
     await getAbi();
     await getCredentials();
     await getDeployedContract();
   }
 
+  /// CHARGER ABI
   Future<void> getAbi() async {
-    String abiStringFile =
-        await rootBundle.loadString("../Ganache/src/artifacts/HelloWorld.json");
-
-    var jsonAbi = jsonDecode(abiStringFile);
+    final abiString = await rootBundle.loadString("assets/abi/HelloWorld.json");
+    final jsonAbi = jsonDecode(abiString);
 
     _abiCode = jsonEncode(jsonAbi["abi"]);
 
-    var networkId = jsonAbi["networks"].keys.first;
-
-    _contractAddress =
-        EthereumAddress.fromHex(jsonAbi["networks"][networkId]["address"]);
+    // Ganache network id = 5777
+    _contractAddress = EthereumAddress.fromHex(
+      jsonAbi["networks"]["5777"]["address"],
+    );
   }
 
+  /// CHARGER CLÉ PRIVÉE
   Future<void> getCredentials() async {
     _credentials = EthPrivateKey.fromHex(_privateKey);
   }
 
+  /// CHARGER CONTRAT
   Future<void> getDeployedContract() async {
     _contract = DeployedContract(
-        ContractAbi.fromJson(_abiCode, "HelloWorld"), _contractAddress);
+      ContractAbi.fromJson(_abiCode, "HelloWorld"),
+      _contractAddress,
+    );
 
     _yourName = _contract.function("yourName");
     _setName = _contract.function("setName");
@@ -65,15 +66,21 @@ class ContractLinking extends ChangeNotifier {
     await getName();
   }
 
+  /// LECTURE SMART CONTRACT
   Future<void> getName() async {
-    var result =
-        await _client.call(contract: _contract, function: _yourName, params: []);
-    deployedName = result[0].toString();
+    final result = await _client.call(
+      contract: _contract,
+      function: _yourName,
+      params: [],
+    );
+
+    deployedName = result.first.toString();
 
     isLoading = false;
     notifyListeners();
   }
 
+  /// ÉCRITURE SMART CONTRACT
   Future<void> setName(String newName) async {
     isLoading = true;
     notifyListeners();
@@ -81,8 +88,12 @@ class ContractLinking extends ChangeNotifier {
     await _client.sendTransaction(
       _credentials,
       Transaction.callContract(
-          contract: _contract, function: _setName, parameters: [newName]),
-      fetchChainIdFromNetworkId: true,
+        contract: _contract,
+        function: _setName,
+        parameters: [newName],
+      ),
+      fetchChainIdFromNetworkId: true, // ✅ laisse web3dart récupérer le chainId
+      chainId: null,                   // ⚠️ ne pas mettre de chainId manuel
     );
 
     await getName();
